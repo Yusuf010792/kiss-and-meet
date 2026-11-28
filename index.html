@@ -6,39 +6,15 @@
 <title>Kiss & Meet</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(140deg,#ff5794,#873de0);
- color:white;
- text-align:center;
-}
+body{margin:0;background:linear-gradient(140deg,#ff5794,#873de0);font-family:Arial;text-align:center;color:white}
 header{padding:22px;font-size:28px;font-weight:bold}
-.card{
- background:white;color:#333;
- margin:15px;padding:22px;
- border-radius:22px;
- box-shadow:0 5px 20px #0002;
-}
-button{
- border:0;border-radius:25px;
- padding:13px 22px;margin:7px;
- background:#ff4387;color:white;
- font-size:16px;font-weight:bold;
-}
-input,textarea{
- width:100%;padding:13px;
- margin:8px 0;border:1px solid #ddd;
- border-radius:12px;font-size:16px;
-}
-.photo{
- width:110px;height:110px;
- border-radius:50%;object-fit:cover;
- background:#eee;margin:10px;
-}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:white;color:#333;margin:15px;padding:20px;border-radius:22px}
+button{border:0;border-radius:25px;padding:13px 20px;margin:7px;background:#ff4387;color:white;font-size:16px}
+input,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px}
+.photo{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#eee}
 .hidden{display:none}
-h2{color:#e83d83}
+.menu{display:grid;grid-template-columns:1fr 1fr}
+.profile-photo{width:100%;height:220px;object-fit:cover;border-radius:15px;background:#eee}
 </style>
 </head>
 <body>
@@ -46,52 +22,98 @@ h2{color:#e83d83}
 
 <div id="home" class="card">
 <h2>Добро пожаловать! ❤️</h2>
-<p>Знакомься, общайся и находи друзей!</p>
+<p>Знакомься и находи друзей!</p>
 <button onclick="show('profile')">👤 Создать профиль</button>
 <button onclick="show('game')">💋 Играть</button>
 </div>
 
 <div id="profile" class="card hidden">
 <h2>Моя анкета 👤</h2>
-<img id="preview" class="photo" alt="Фото профиля">
-<input id="photo" type="file" accept="image/*" onchange="loadPhoto(event)">
+<img id="preview" class="photo" alt="Фото">
+<input type="file" accept="image/*" onchange="loadPhoto(event)">
 <input id="name" placeholder="Ваше имя">
-<input id="age" type="number" placeholder="Ваш возраст" min="13" max="99">
+<input id="age" type="number" placeholder="Возраст" min="13" max="99">
 <input id="city" placeholder="Ваш город">
-<textarea id="about" placeholder="Расскажите о себе"></textarea>
+<textarea id="about" placeholder="О себе"></textarea>
 <button onclick="saveProfile()">Сохранить профиль</button>
-<button onclick="show('home')">Назад</button>
+<button onclick="show('game')">Назад</button>
 </div>
 
 <div id="game" class="card hidden">
 <h2>Главное меню 💕</h2>
 <div class="menu">
 <button onclick="show('profile')">👤 Мой профиль</button>
-<button onclick="alert('Раздел знакомств скоро появится!')">💋 Знакомства</button>
-<button onclick="alert('Лайки скоро появятся!')">❤️ Лайки</button>
-<button onclick="alert('VIP скоро появится!')">⭐ VIP</button>
+<button onclick="show('dating')">💋 Знакомства</button>
+<button onclick="show('likes')">❤️ Лайки</button>
+<button onclick="show('vip')">⭐ VIP</button>
 </div>
 <button onclick="show('home')">На главную</button>
 </div>
 
+<div id="dating" class="card hidden">
+<h2>💋 Знакомства</h2>
+<img id="personPhoto" class="profile-photo" alt="Анкета">
+<h2 id="personName"></h2>
+<p id="personInfo"></p>
+<p id="personAbout"></p>
+<button onclick="like()">❤️ Нравится</button>
+<button onclick="nextPerson()">⏭ Пропустить</button>
+<button onclick="show('game')">Назад</button>
+</div>
+
+<div id="likes" class="card hidden">
+<h2>❤️ Мои лайки</h2>
+<p id="likeList">Пока нет лайков</p>
+<button onclick="show('game')">Назад</button>
+</div>
+
+<div id="vip" class="card hidden">
+<h2>⭐ VIP</h2>
+<p>Особые возможности скоро появятся!</p>
+<button onclick="show('game')">Назад</button>
+</div>
+
 <script>
+const people=[
+{name:"Анкета №1",age:20,city:"Бишкек",about:"Люблю общение и новые знакомства."},
+{name:"Анкета №2",age:22,city:"Ош",about:"Интересуюсь музыкой и путешествиями."},
+{name:"Анкета №3",age:24,city:"Кызыл-Кия",about:"Люблю спорт и хорошее настроение."}
+];
+let current=0;
+let likes=[];
 function show(id){
- document.querySelectorAll('.card').forEach(x=>x.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('.card').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='dating')renderPerson();
+if(id==='likes')renderLikes();
 }
 function loadPhoto(e){
- const file=e.target.files[0];
- if(file) document.getElementById('preview').src=URL.createObjectURL(file);
+if(e.target.files[0])document.getElementById('preview').src=URL.createObjectURL(e.target.files[0]);
 }
 function saveProfile(){
- const name=document.getElementById('name').value.trim();
- const age=Number(document.getElementById('age').value);
- if(!name||!age||age<13||age>99){
- alert('Введите имя и корректный возраст');
- return;
- }
- alert('Профиль заполнен! Для постоянного хранения нужна база данных.');
- show('game');
+let name=document.getElementById('name').value.trim();
+let age=Number(document.getElementById('age').value);
+if(!name||!age||age<13||age>99){alert('Введите имя и возраст');return;}
+alert('Профиль заполнен!');
+show('game');
+}
+function renderPerson(){
+let p=people[current];
+document.getElementById('personPhoto').src='';
+document.getElementById('personName').textContent=p.name;
+document.getElementById('personInfo').textContent=p.age+' лет • '+p.city;
+document.getElementById('personAbout').textContent=p.about;
+}
+function like(){
+likes.push(people[current].name);
+nextPerson();
+}
+function nextPerson(){
+current=(current+1)%people.length;
+renderPerson();
+}
+function renderLikes(){
+document.getElementById('likeList').textContent=likes.length?likes.join(', '):'Пока нет лайков';
 }
 </script>
 </body>
